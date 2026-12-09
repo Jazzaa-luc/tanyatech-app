@@ -96,6 +96,7 @@ function switchAdminTab(tab) {
   document.getElementById('panelOrders').classList.toggle('active', tab === 'orders');
   document.getElementById('panelCustom').classList.toggle('active', tab === 'custom');
   document.getElementById('panelProducts').classList.toggle('active', tab === 'products');
+  document.getElementById('panelCategories').classList.toggle('active', tab === 'categories');
   document.getElementById('panelPromos').classList.toggle('active', tab === 'promos');
 }
 
@@ -381,6 +382,101 @@ function closeLightbox(e) {
   document.getElementById('lightbox').classList.remove('show');
 }
 
+/* ---------- categories ---------- */
+let adminCategories = [];
+async function loadAdminCategories() {
+  const res = await fetch('/api/admin/categories');
+  if (!res.ok) return;
+  adminCategories = await res.json();
+  renderAdminCategories();
+}
+function renderAdminCategories() {
+  const tbody = document.getElementById('categoriesTbody');
+  if (!adminCategories.length) {
+    tbody.innerHTML = `<tr><td colspan="3"><div class="empty-note">No categories yet — add your first one above.</div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = adminCategories.map(c => `
+    <tr data-id="${c.id}">
+      <td class="cat-name-cell" style="font-weight:600;">${escHtml(c.name)}</td>
+      <td class="mono">${c.productCount}</td>
+      <td>
+        <div class="admin-actions">
+          <button class="btn small ghost" onclick="editCategory(${c.id})">Rename</button>
+          <button class="btn small danger-o" onclick="deleteCategory(${c.id})">Delete</button>
+        </div>
+      </td>
+    </tr>`).join('');
+}
+// refresh everything that shows categories (the product form's dropdown and the product list)
+async function refreshCategoryViews() {
+  await loadAdminCategories();
+  await loadCategories();
+  await loadProducts();
+}
+async function createCategory(e) {
+  e.preventDefault();
+  const btn = document.getElementById('catCreateBtn');
+  setBtnLoading(btn, true);
+  try {
+    const res = await fetch('/api/admin/categories', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: document.getElementById('catName').value })
+    });
+    const data = await res.json();
+    if (!res.ok) { toast(data.error || 'Could not add category'); return; }
+    toast('Category "' + data.name + '" added');
+    document.getElementById('categoryForm').reset();
+    await refreshCategoryViews();
+  } catch (err) {
+    toast('Network error — please try again');
+  } finally {
+    setBtnLoading(btn, false, '+ Add category');
+  }
+}
+function editCategory(id) {
+  const c = adminCategories.find(x => x.id === id);
+  if (!c) return;
+  const row = document.querySelector(`#categoriesTbody tr[data-id="${id}"]`);
+  row.querySelector('.cat-name-cell').innerHTML =
+    `<input class="field" id="catEditInput" maxlength="60" value="${escHtml(c.name)}" style="max-width:320px;">`;
+  row.querySelector('.admin-actions').innerHTML = `
+    <button class="btn small accent" onclick="saveCategory(${id})">Save</button>
+    <button class="btn small ghost" onclick="renderAdminCategories()">Cancel</button>`;
+  const input = document.getElementById('catEditInput');
+  input.focus(); input.select();
+  input.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter') saveCategory(id);
+    if (ev.key === 'Escape') renderAdminCategories();
+  });
+}
+async function saveCategory(id) {
+  const c = adminCategories.find(x => x.id === id);
+  const name = document.getElementById('catEditInput').value;
+  if (c && name.trim() === c.name) { renderAdminCategories(); return; }
+  const res = await fetch('/api/admin/categories/' + id, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name })
+  });
+  const data = await res.json();
+  if (!res.ok) { toast(data.error || 'Could not rename category'); return; }
+  toast('Category renamed');
+  await refreshCategoryViews();
+}
+async function deleteCategory(id) {
+  const c = adminCategories.find(x => x.id === id);
+  if (!c) return;
+  if (c.productCount > 0) {
+    toast(`"${c.name}" still has ${c.productCount} product${c.productCount === 1 ? '' : 's'}. Move or delete them first.`);
+    return;
+  }
+  if (!confirm(`Delete the category "${c.name}"? This cannot be undone.`)) return;
+  const res = await fetch('/api/admin/categories/' + id, { method: 'DELETE' });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { toast(data.error || 'Could not delete category'); return; }
+  toast('Category deleted');
+  await refreshCategoryViews();
+}
+
 /* ---------- promo codes ---------- */
 let allPromos = [];
 async function loadPromos() {
@@ -478,6 +574,7 @@ async function checkStorage() {
 async function boot() {
   checkStorage();
   await loadCategories();
+  await loadAdminCategories();
   await loadProducts();
   await loadOrders();
   await loadCustomRequests();

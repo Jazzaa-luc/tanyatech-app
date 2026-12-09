@@ -21,6 +21,62 @@ router.get('/categories', wrap(async (req, res) => {
 
 // ---- admin ----
 
+// ---- admin: manage categories ----
+// Products keep their category by name, so renaming also updates the products in a single transaction,
+// and a category that still has products cannot be deleted (nothing on the website ever loses its category).
+function cleanCategoryName(raw) {
+  const name = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (!name) throw new HttpError(400, 'Category name is required');
+  if (name.length > 60) throw new HttpError(400, 'Category name is too long (60 letters max)');
+  return name;
+}
+
+router.get('/admin/categories', requireAdmin, wrap(async (req, res) => {
+  const r = await db.query(`SELECT c.id, c.name,
+      (SELECT COUNT(*) FROM products p WHERE p.section = 'shop' AND p.category = c.name) AS product_count
+    FROM categories c ORDER BY c.id`);
+  res.json(r.rows.map(x => ({ id: x.id, name: x.name, productCount: Number(x.product_count) })));
+}));
+
+router.post('/admin/categories', requireAdmin, wrap(async (req, res) => {
+  const name = cleanCategoryName(req.body.name);
+  const dup = await db.query('SELECT 1 FROM categories WHERE lower(name) = lower($1)', [name]);
+  if (dup.rows.length) throw new HttpError(400, 'That category already exists');
+  const r = await db.query('INSERT INTO categories (name) VALUES ($1) RETURNING id, name', [name]);
+  res.status(201).json({ id: r.rows[0].id, name: r.rows[0].name, productCount: 0 });
+}));
+
+router.put('/admin/categories/:id', requireAdmin, wrap(async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const name = cleanCategoryName(req.body.name);
+  const out = await db.tx(async q => {
+    const cur = await q('SELECT id, name FROM categories WHERE id = $1', [Number.isInteger(id) ? id : 0]);
+    if (!cur.rows.length) throw new HttpError(404, 'Category not found');
+    const old = cur.rows[0].name;
+    const dup = await q('SELECT 1 FROM categories WHERE lower(name) = lower($1) AND id <> $2', [name, id]);
+    if (dup.rows.length) throw new HttpError(400, 'Another category already has that name');
+    await q('UPDATE categories SET name = $2 WHERE id = $1', [id, name]);
+    const moved = await q('UPDATE products SET category = $2 WHERE category = $1', [old, name]);
+    return { id, name, productCount: moved.rowCount ?? moved.affectedRows ?? 0 };
+  });
+  res.json(out);
+}));
+
+router.delete('/admin/categories/:id', requireAdmin, wrap(async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  await db.tx(async q => {
+    const cur = await q('SELECT id, name FROM categories WHERE id = $1', [Number.isInteger(id) ? id : 0]);
+    if (!cur.rows.length) throw new HttpError(404, 'Category not found');
+    const used = await q('SELECT COUNT(*) AS n FROM products WHERE category = $1', [cur.rows[0].name]);
+    const n = Number(used.rows[0].n);
+    if (n > 0) {
+      throw new HttpError(400, `This category still has ${n} product${n === 1 ? '' : 's'}. Move or delete them first, then delete the category.`);
+    }
+    await q('DELETE FROM categories WHERE id = $1', [id]);
+  });
+  res.json({ ok: true });
+}));
+
 router.post('/admin/products', requireAdmin, uploadProductImages.array('images', 8), wrap(async (req, res) => {
   const { name, description, price, category, newCategory, colors } = req.body;
   const section = req.body.section === 'coloring' ? 'coloring' : 'shop';
