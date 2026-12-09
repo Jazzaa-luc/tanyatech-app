@@ -37,6 +37,7 @@
         <button class="admin-tab active" data-tab="orders" onclick="switchAdminTab('orders')">Orders <span class="badge hide" id="ordersBadge">0</span></button>
         <button class="admin-tab" data-tab="custom" onclick="switchAdminTab('custom')">Custom requests <span class="badge hide" id="customBadge">0</span></button>
         <button class="admin-tab" data-tab="products" onclick="switchAdminTab('products')">Products</button>
+        <button class="admin-tab" data-tab="categories" onclick="switchAdminTab('categories')">Categories</button>
         <button class="admin-tab" data-tab="promos" onclick="switchAdminTab('promos')">Promo codes</button>
       </div>
       <div class="bar-right">
@@ -86,6 +87,23 @@
           <tbody id="adminProductsTbody"><tr><td colspan="7"><div class="spinner-inline"></div></td></tr></tbody>
         </table>
       </div>
+    </div>
+
+    <!-- CATEGORIES -->
+    <div class="admin-panel" id="panelCategories">
+      <div class="section-head"><h2 style="font-size:1.3rem;">Categories</h2></div>
+      <form class="plate promo-form" id="categoryForm" onsubmit="createCategory(event)">
+        <div class="field-group"><label for="catName">New category name</label>
+          <input class="field" id="catName" placeholder="e.g. Keychains" maxlength="60" required></div>
+        <button type="submit" class="btn accent" id="catCreateBtn">+ Add category</button>
+      </form>
+      <div class="plate" style="overflow-x:auto;">
+        <table class="admin-table">
+          <thead><tr><th>Category</th><th>Products</th><th></th></tr></thead>
+          <tbody id="categoriesTbody"><tr><td colspan="3"><div class="spinner-inline"></div></td></tr></tbody>
+        </table>
+      </div>
+      <p class="empty-note" style="text-align:left;margin-top:10px;">Renaming a category also updates all of its products. A category can only be deleted when it has no products.</p>
     </div>
 
     <!-- PROMO CODES -->
