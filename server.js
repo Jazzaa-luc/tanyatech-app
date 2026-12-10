@@ -33,7 +33,9 @@ app.get('/api/config', (req, res) => {
   res.json({
     cliqAlias: process.env.CLIQ_ALIAS || 'TANYATECH3D',
     minOrderJD: MIN_ORDER_JD,
-    freeDeliveryJD: FREE_DELIVERY_JD
+    freeDeliveryJD: FREE_DELIVERY_JD,
+    // the business WhatsApp number is public by design (it is the number customers message)
+    whatsapp: (process.env.ADMIN_WHATSAPP || '').replace(/[^0-9]/g, '')
   });
 });
 

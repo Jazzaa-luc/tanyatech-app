@@ -55,6 +55,7 @@ const I18N = {
     'about.min': 'order minimum',
     'about.touch': 'Get in touch',
     'about.wa': 'WhatsApp: contact us via the buttons on this site',
+    'about.waLabel': 'WhatsApp:',
     'about.loc': 'Amman, Jordan',
     'about.hours': 'Sun–Thu, 10:00–18:00',
 
@@ -192,6 +193,7 @@ const I18N = {
     'about.min': 'الحد الأدنى للطلب',
     'about.touch': 'تواصل معنا',
     'about.wa': 'واتساب: تواصل معنا عبر الأزرار في هذا الموقع',
+    'about.waLabel': 'واتساب:',
     'about.loc': 'عمّان، الأردن',
     'about.hours': 'الأحد–الخميس، 10:00–18:00',
 

@@ -88,6 +88,21 @@ function renderConfigUi() {
   const free = fmtJD(config.freeDeliveryJD);
   document.getElementById('heroDeliveryText').textContent = t('hero.delivery', { min: free });
   document.getElementById('policyDelivery').textContent = t('policy.delBody', { min: free });
+  renderContactWhatsApp();
+}
+// Shows the business WhatsApp number (from the server settings) as a tappable link in "Get in touch".
+function renderContactWhatsApp() {
+  const digits = String(config.whatsapp || '').replace(/[^0-9]/g, '');
+  const wrap = document.getElementById('contactWaWrap');
+  const fallback = document.getElementById('contactWaFallback');
+  if (digits.length < 8) { wrap.classList.add('hide'); fallback.classList.remove('hide'); return; }
+  // Jordan numbers read nicer in groups: +962 7X XXX XXXX
+  const m = digits.match(/^962(7\d)(\d{3})(\d{4})$/);
+  const link = document.getElementById('contactWa');
+  link.textContent = '+' + (m ? `962 ${m[1]} ${m[2]} ${m[3]}` : digits);
+  link.href = 'https://wa.me/' + digits;
+  wrap.classList.remove('hide');
+  fallback.classList.add('hide');
 }
 async function loadCategories() {
   categories = await (await fetch('/api/categories')).json();
