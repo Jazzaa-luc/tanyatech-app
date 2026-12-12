@@ -26,6 +26,7 @@ const I18N = {
     'prod.allCats': 'All categories',
     'prod.allProducts': 'All products',
     'prod.empty': 'No products in this category yet.',
+    'prod.color': 'Choose a color',
     'prod.add': 'Add to cart',
     'prod.added': '{name} added to cart',
 
@@ -164,6 +165,7 @@ const I18N = {
     'prod.allCats': 'كل الفئات',
     'prod.allProducts': 'كل المنتجات',
     'prod.empty': 'لا توجد منتجات في هذه الفئة حتى الآن.',
+    'prod.color': 'اختر اللون',
     'prod.add': 'أضف إلى السلة',
     'prod.added': 'تمت إضافة {name} إلى السلة',
 

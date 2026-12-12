@@ -208,6 +208,13 @@ select.filter:focus, input.field:focus, textarea.field:focus { outline: 2px soli
 .pcard .desc { font-size: .83rem; color: var(--ink-soft); line-height: 1.45; flex: 1; }
 .swatches { display: flex; gap: 5px; }
 .swatch { width: 15px; height: 15px; border-radius: 50%; border: 1px solid rgba(0,0,0,.2); }
+/* choosable colors on product cards */
+.swatches { align-items: center; flex-wrap: wrap; }
+button.swatch { width: 22px; height: 22px; padding: 0; cursor: pointer; transition: transform .15s, box-shadow .15s; -webkit-appearance: none; appearance: none; }
+button.swatch:hover { transform: scale(1.12); }
+button.swatch:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+button.swatch.selected { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+.swatch-name { font-size: .78rem; color: var(--ink-soft); margin-inline-start: 4px; }
 .pcard-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
 .price { font-family: 'JetBrains Mono'; font-weight: 600; font-size: 1.02rem; }
 .empty-note { padding: 40px 20px; text-align: center; color: var(--ink-soft); border: 1px dashed var(--line-strong); font-size: .9rem; }
