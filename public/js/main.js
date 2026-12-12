@@ -134,6 +134,34 @@ function pName(p) { return (currentLang === 'ar' && p.nameAr) ? p.nameAr : p.nam
 function pDesc(p) { return (currentLang === 'ar' && p.descriptionAr) ? p.descriptionAr : p.description; }
 const isColoring = p => p.section === 'coloring';
 
+// Color the customer has chosen for each product (defaults to the first color).
+const selectedColors = {};
+function selectedColorIndex(p) {
+  const i = p.colors.findIndex(c => c.name === selectedColors[p.id]);
+  return i < 0 ? 0 : i;
+}
+function swatchesHtml(p) {
+  const sel = selectedColorIndex(p);
+  return `<div class="swatches" data-pid="${p.id}" role="radiogroup" aria-label="${escHtml(t('prod.color'))}">
+    ${p.colors.map((c, i) => `<button type="button" class="swatch${i === sel ? ' selected' : ''}" style="background:${c.hex}"
+      title="${escHtml(c.name)}" aria-label="${escHtml(c.name)}" role="radio" aria-checked="${i === sel}"
+      onclick="selectColor('${p.id}', ${i})"></button>`).join('')}
+    <span class="swatch-name">${escHtml(p.colors[sel].name)}</span>
+  </div>`;
+}
+function selectColor(productId, i) {
+  const p = products.find(x => x.id === productId);
+  if (!p || !p.colors[i]) return;
+  selectedColors[productId] = p.colors[i].name;
+  const box = document.querySelector(`.swatches[data-pid="${productId}"]`);
+  if (!box) return;
+  box.querySelectorAll('.swatch').forEach((el, idx) => {
+    el.classList.toggle('selected', idx === i);
+    el.setAttribute('aria-checked', String(idx === i));
+  });
+  box.querySelector('.swatch-name').textContent = p.colors[i].name;
+}
+
 function productCardHtml(p) {
   return `
     <div class="plate pcard">
@@ -141,7 +169,9 @@ function productCardHtml(p) {
       ${isColoring(p) ? '' : `<div class="cat mono">${escHtml(p.category)}</div>`}
       <h3>${escHtml(pName(p))}</h3>
       <p class="desc">${escHtml(pDesc(p))}</p>
-      ${p.colors.length ? `<div class="swatches">${p.colors.map(c => `<span class="swatch" style="background:${c.hex}" title="${escHtml(c.name)}"></span>`).join('')}</div>` : ''}
+      ${!p.colors.length ? '' : isColoring(p)
+        ? `<div class="swatches">${p.colors.map(c => `<span class="swatch" style="background:${c.hex}" title="${escHtml(c.name)}"></span>`).join('')}</div>`
+        : swatchesHtml(p)}
       <div class="pcard-foot">
         <span class="price">${fmtJD(p.price)}</span>
         <button class="btn small accent" onclick="addToCart('${p.id}')">${t('prod.add')}</button>
@@ -196,7 +226,7 @@ function cartSubtotal() {
 function addToCart(productId) {
   const p = products.find(x => x.id === productId);
   if (!p) return;
-  const color = (!isColoring(p) && p.colors[0]) ? p.colors[0].name : null;
+  const color = (!isColoring(p) && p.colors.length) ? p.colors[selectedColorIndex(p)].name : null;
   const existing = cart.find(c => c.productId === productId && c.color === color);
   if (existing) existing.qty += 1;
   else cart.push({ productId, color, qty: 1 });
