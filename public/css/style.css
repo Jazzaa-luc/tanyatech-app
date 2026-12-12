@@ -245,6 +245,7 @@ button.swatch.selected { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--i
 .about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 26px; }
 .stat { padding: 16px; }
 .stat .n { font-family: 'JetBrains Mono'; font-size: 1.5rem; font-weight: 600; color: var(--accent); background: var(--grad-text); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.stat .n-list { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 1.2rem; line-height: 1.35; }
 .stat .l { font-size: .78rem; color: var(--ink-soft); margin-top: 3px; }
 .contact-line { display: flex; gap: 10px; align-items: center; font-size: .9rem; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .contact-line svg { width: 16px; height: 16px; color: var(--accent-2); flex: none; }
