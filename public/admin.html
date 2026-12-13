@@ -86,6 +86,7 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn accent small" onclick="openProductModal()">+ Add product</button>
           <button class="btn outline small" onclick="openProductModal(null, 'coloring')">+ Add to Tanya Coloring</button>
+          <button class="btn outline small" style="border-color:#c8102e;color:#c8102e;" onclick="openProductModal(null, 'christmas')">+ Add Christmas offer</button>
         </div>
       </div>
       <div class="plate" style="overflow-x:auto;">
@@ -165,6 +166,7 @@
         <select class="filter" id="prodSection" style="width:100%;" onchange="updateSectionFields()">
           <option value="shop">Products shop</option>
           <option value="coloring">Tanya Coloring</option>
+          <option value="christmas">Christmas offer (red strip at the top of the site)</option>
         </select>
       </div>
       <div id="categoryRow" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
@@ -185,9 +187,15 @@
         <label for="prodDescAr">Arabic description (optional)</label>
         <textarea class="field" id="prodDescAr" rows="3" dir="rtl" placeholder="الوصف بالعربية"></textarea>
       </div>
-      <div class="field-group">
-        <label for="prodPrice">Price (JD)</label>
-        <input class="field" id="prodPrice" type="number" min="0" step="0.01" required style="max-width:160px;">
+      <div style="display:flex;gap:14px;flex-wrap:wrap;">
+        <div class="field-group hide" id="oldPriceRow">
+          <label for="prodOldPrice">Price before (JD) <span style="font-weight:400;opacity:.7;">shown crossed out</span></label>
+          <input class="field" id="prodOldPrice" type="number" min="0" step="0.01" style="max-width:160px;">
+        </div>
+        <div class="field-group">
+          <label for="prodPrice" id="prodPriceLabel">Price (JD)</label>
+          <input class="field" id="prodPrice" type="number" min="0" step="0.01" required style="max-width:160px;">
+        </div>
       </div>
       <div class="field-group">
         <label>Colors</label>
