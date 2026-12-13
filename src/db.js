@@ -94,6 +94,8 @@ CREATE TABLE IF NOT EXISTS products (
   images jsonb NOT NULL DEFAULT '[]',
   created_at timestamptz NOT NULL DEFAULT now()
 );
+-- Christmas offers show the price before the discount; added with IF NOT EXISTS so existing databases upgrade safely
+ALTER TABLE products ADD COLUMN IF NOT EXISTS old_price numeric(10,2);
 CREATE TABLE IF NOT EXISTS orders (
   id text PRIMARY KEY,
   phone text NOT NULL,
@@ -252,7 +254,7 @@ const num = v => (v === null || v === undefined ? null : Number(v));
 
 const mapProduct = r => ({
   id: r.id, name: r.name, nameAr: r.name_ar, section: r.section, category: r.category,
-  description: r.description, descriptionAr: r.description_ar, price: num(r.price),
+  description: r.description, descriptionAr: r.description_ar, price: num(r.price), oldPrice: num(r.old_price),
   colors: r.colors || [], images: r.images || [], createdAt: iso(r.created_at)
 });
 const mapOrder = r => ({

@@ -286,10 +286,12 @@ function renderAdminProducts() {
     <tr>
       <td><img class="prod-thumb-sm" src="${p.images[0] || ''}"></td>
       <td>${escHtml(p.name)}</td>
-      <td>${p.section === 'coloring' ? '<span class="badge-status approved">Tanya Coloring</span>' : '<span class="badge-status inactive">Shop</span>'}</td>
+      <td>${p.section === 'coloring' ? '<span class="badge-status approved">Tanya Coloring</span>'
+        : p.section === 'christmas' ? '<span class="badge-status rejected">Christmas</span>'
+        : '<span class="badge-status inactive">Shop</span>'}</td>
       <td class="mono" style="font-size:.78rem;">${p.category ? escHtml(p.category) : '—'}</td>
       <td><div class="color-dot-row">${p.colors.map(c => `<span class="color-dot" style="background:${c.hex}" title="${escHtml(c.name)}"></span>`).join('')}</div></td>
-      <td class="price">${fmtJD(p.price)}</td>
+      <td class="price">${p.oldPrice ? `<s style="opacity:.55;font-size:.8em;">${fmtJD(p.oldPrice)}</s> ` : ''}${fmtJD(p.price)}</td>
       <td>
         <div class="admin-actions">
           <button class="btn small ghost" onclick="openProductModal('${p.id}')">Edit</button>
@@ -311,9 +313,14 @@ function populateCategorySelect() {
 }
 // Shop categories only apply to shop products; Tanya Coloring products don't use them.
 function updateSectionFields() {
-  const coloring = document.getElementById('prodSection').value === 'coloring';
-  document.getElementById('categoryRow').classList.toggle('hide', coloring);
-  document.getElementById('prodCategory').required = !coloring;
+  const section = document.getElementById('prodSection').value;
+  const shop = section === 'shop';
+  const christmas = section === 'christmas';
+  document.getElementById('categoryRow').classList.toggle('hide', !shop);
+  document.getElementById('prodCategory').required = shop;
+  // Christmas offers have two prices: before (crossed out) and after (what the customer pays)
+  document.getElementById('oldPriceRow').classList.toggle('hide', !christmas);
+  document.getElementById('prodPriceLabel').textContent = christmas ? 'Price after discount (JD)' : 'Price (JD)';
 }
 function openProductModal(id, section) {
   editingProductId = id || null;
@@ -331,16 +338,18 @@ function openProductModal(id, section) {
     document.getElementById('prodName').value = p.name;
     document.getElementById('prodNameAr').value = p.nameAr || '';
     document.getElementById('prodDescAr').value = p.descriptionAr || '';
-    document.getElementById('prodSection').value = p.section === 'coloring' ? 'coloring' : 'shop';
+    document.getElementById('prodSection').value = ['coloring', 'christmas'].includes(p.section) ? p.section : 'shop';
+    document.getElementById('prodOldPrice').value = p.oldPrice || '';
     if (p.category) document.getElementById('prodCategory').value = p.category;
     document.getElementById('prodDesc').value = p.description;
     document.getElementById('prodPrice').value = p.price;
     tempColors = p.colors.map(c => ({ ...c }));
     existingImages = [...p.images];
   } else {
-    document.getElementById('productModalTitle').textContent = section === 'coloring' ? 'Add to Tanya Coloring' : 'Add product';
+    document.getElementById('productModalTitle').textContent =
+      section === 'coloring' ? 'Add to Tanya Coloring' : section === 'christmas' ? 'Add Christmas offer' : 'Add product';
     document.getElementById('prodId').value = '';
-    document.getElementById('prodSection').value = section === 'coloring' ? 'coloring' : 'shop';
+    document.getElementById('prodSection').value = ['coloring', 'christmas'].includes(section) ? section : 'shop';
   }
   updateSectionFields();
   renderColorChips();
@@ -401,11 +410,15 @@ document.getElementById('productForm').addEventListener('submit', async (e) => {
   const category = document.getElementById('prodCategory').value;
   const description = document.getElementById('prodDesc').value.trim();
   const price = document.getElementById('prodPrice').value;
+  const section = document.getElementById('prodSection').value;
+  if (section === 'christmas') {
+    const oldP = document.getElementById('prodOldPrice').value;
+    if (oldP !== '' && !(parseFloat(oldP) > parseFloat(price))) { toast('The price before must be higher than the price after'); return; }
+  }
   const btn = document.getElementById('saveProductBtn');
   setBtnLoading(btn, true);
 
   const fd = new FormData();
-  const section = document.getElementById('prodSection').value;
   fd.append('name', name);
   fd.append('nameAr', document.getElementById('prodNameAr').value.trim());
   fd.append('descriptionAr', document.getElementById('prodDescAr').value.trim());
@@ -416,6 +429,7 @@ document.getElementById('productForm').addEventListener('submit', async (e) => {
   }
   fd.append('description', description);
   fd.append('price', price);
+  if (section === 'christmas') fd.append('oldPrice', document.getElementById('prodOldPrice').value);
   fd.append('colors', JSON.stringify(tempColors));
   if (editingProductId) fd.append('keepImages', JSON.stringify(existingImages));
   newImageFiles.forEach(f => fd.append('images', f));

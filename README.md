@@ -133,3 +133,11 @@ their phone number, a description, and (optionally) an `.stl` model of up to 25 
 - STL files are stored in the database and are **only** downloadable by a logged-in admin. They are never reachable from the public `/uploads` address.
 - The public form is limited to 8 applications per visitor per hour and 40 per hour for the whole site, to protect the database from spam. These counters reset when the site restarts.
 - Remember that uploaded files count toward the database size limit (1 GB on Neon's free plan). Delete finished applications to free space.
+
+## Christmas offers
+
+In the admin, **Products → + Add Christmas offer** adds a product to the red "Christmas Offers" strip at the very top of the site.
+Each offer has two prices: **Price before** (shown crossed out, and used to work out the "Save %" badge) and **Price after discount**
+(what the customer actually pays). The strip slides by itself, pauses when the mouse is over it, and has arrows and dots.
+Customers can pick a color and add the offer to the cart. When no Christmas offers exist, the strip is not shown at all.
+To end the offers, delete the products (or move them to the shop with Edit → "Where should it appear?").

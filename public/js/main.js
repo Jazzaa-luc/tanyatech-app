@@ -133,6 +133,7 @@ function filterAndGo(cat) {
 function pName(p) { return (currentLang === 'ar' && p.nameAr) ? p.nameAr : p.name; }
 function pDesc(p) { return (currentLang === 'ar' && p.descriptionAr) ? p.descriptionAr : p.description; }
 const isColoring = p => p.section === 'coloring';
+const isChristmas = p => p.section === 'christmas';
 
 // Color the customer has chosen for each product (defaults to the first color).
 const selectedColors = {};
@@ -189,11 +190,106 @@ function renderColoring() {
   initReveal();
 }
 
+/* ---------- Christmas offers (red strip at the top) ---------- */
+function xmasCardHtml(p) {
+  const hasOld = p.oldPrice && p.oldPrice > p.price;
+  const pct = hasOld ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
+  return `
+    <article class="xmas-card">
+      <div class="xmas-thumb">
+        <img src="${p.images[0] || placeholderFor(p)}" alt="${escHtml(pName(p))}" loading="lazy">
+        ${pct > 0 ? `<span class="xmas-off">${escHtml(t('xmas.save', { pct }))}</span>` : ''}
+      </div>
+      <h3>${escHtml(pName(p))}</h3>
+      <p class="desc">${escHtml(pDesc(p))}</p>
+      ${p.colors.length ? swatchesHtml(p) : ''}
+      <div class="xmas-foot">
+        <div class="xmas-prices">
+          ${hasOld ? `<s class="xmas-old"><span class="sr-only">${escHtml(t('xmas.was'))} </span>${fmtJD(p.oldPrice)}</s>` : ''}
+          <span class="xmas-new"><span class="sr-only">${escHtml(t('xmas.now'))} </span>${fmtJD(p.price)}</span>
+        </div>
+        <button class="btn small accent" onclick="addToCart('${p.id}')">${t('prod.add')}</button>
+      </div>
+    </article>`;
+}
+function xmasStepPx(track) {
+  const card = track.querySelector('.xmas-card');
+  if (!card) return 0;
+  const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+  return card.getBoundingClientRect().width + gap;
+}
+function xmasIndex(track) {
+  const step = xmasStepPx(track);
+  return step ? Math.round(Math.abs(track.scrollLeft) / step) : 0;
+}
+function xmasUpdateDots() {
+  const track = document.getElementById('xmasTrack');
+  const idx = xmasIndex(track);
+  document.querySelectorAll('#xmasDots button').forEach((d, i) => d.classList.toggle('on', i === idx));
+}
+// dir = 1 goes forward in reading direction (right in English, left in Arabic)
+function xmasStep(dir, auto) {
+  const track = document.getElementById('xmasTrack');
+  const step = xmasStepPx(track);
+  if (!step) return;
+  const rtl = document.documentElement.dir === 'rtl';
+  const atEnd = Math.abs(track.scrollLeft) + track.clientWidth >= track.scrollWidth - 4;
+  const atStart = Math.abs(track.scrollLeft) < 4;
+  if (dir > 0 && atEnd) track.scrollTo({ left: 0, behavior: 'smooth' });          // loop back to the first offer
+  else if (dir < 0 && atStart) track.scrollTo({ left: rtl ? -track.scrollWidth : track.scrollWidth, behavior: 'smooth' });
+  else track.scrollBy({ left: dir * step * (rtl ? -1 : 1), behavior: 'smooth' });
+  if (!auto) xmasPauseFor(8000);
+}
+function xmasGoTo(i) {
+  const track = document.getElementById('xmasTrack');
+  const rtl = document.documentElement.dir === 'rtl';
+  track.scrollTo({ left: i * xmasStepPx(track) * (rtl ? -1 : 1), behavior: 'smooth' });
+  xmasPauseFor(8000);
+}
+let xmasPausedUntil = 0, xmasHover = false, xmasTimer = null;
+function xmasPauseFor(ms) { xmasPausedUntil = Date.now() + ms; }
+function xmasStartAuto() {
+  if (xmasTimer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  xmasTimer = setInterval(() => {
+    const sec = document.getElementById('christmas');
+    if (document.hidden || xmasHover || Date.now() < xmasPausedUntil || sec.classList.contains('hide')) return;
+    xmasStep(1, true);
+  }, 4000);
+}
+function renderChristmas() {
+  const sec = document.getElementById('christmas');
+  const track = document.getElementById('xmasTrack');
+  const list = products.filter(isChristmas);
+  sec.classList.toggle('hide', !list.length);   // nothing to show = the strip is not on the page at all
+  if (!list.length) return;
+  track.innerHTML = list.map(xmasCardHtml).join('');
+  track.scrollLeft = 0;
+  document.getElementById('xmasDots').innerHTML = list.length > 1 && list.length <= 14
+    ? list.map((p, i) => `<button type="button" aria-label="${i + 1}" onclick="xmasGoTo(${i})"></button>`).join('') : '';
+  document.querySelector('.xmas-nav').classList.toggle('hide', list.length < 2);
+  xmasUpdateDots();
+  xmasStartAuto();
+}
+(function initChristmasEvents() {
+  const track = document.getElementById('xmasTrack');
+  track.addEventListener('scroll', () => requestAnimationFrame(xmasUpdateDots), { passive: true });
+  track.addEventListener('mouseenter', () => { xmasHover = true; });
+  track.addEventListener('mouseleave', () => { xmasHover = false; });
+  track.addEventListener('focusin', () => xmasPauseFor(10000));
+  track.addEventListener('touchstart', () => xmasPauseFor(10000), { passive: true });
+  track.addEventListener('keydown', e => {
+    const rtl = document.documentElement.dir === 'rtl';
+    if (e.key === 'ArrowRight') { e.preventDefault(); xmasStep(rtl ? -1 : 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); xmasStep(rtl ? 1 : -1); }
+  });
+})();
+
 function renderProducts() {
   renderColoring();
+  renderChristmas();
   const cat = document.getElementById('categoryFilter').value;
   const grid = document.getElementById('productGrid');
-  const list = products.filter(p => !isColoring(p) && (cat === 'all' || p.category === cat));
+  const list = products.filter(p => !isColoring(p) && !isChristmas(p) && (cat === 'all' || p.category === cat));
   if (!list.length) {
     grid.innerHTML = `<div class="empty-note" style="grid-column:1/-1;">${t('prod.empty')}</div>`;
     return;
