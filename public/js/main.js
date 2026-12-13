@@ -502,6 +502,73 @@ document.getElementById('customForm').addEventListener('submit', async (e) => {
   }
 });
 
+/* ---------- graduation projects ---------- */
+const GRAD_MAX_BYTES = 25 * 1024 * 1024;
+let gradFile = null, gradDoneId = '', gradDoneWa = '';
+function fmtBytes(n) {
+  if (n < 1024 * 1024) return Math.max(1, Math.round(n / 1024)) + ' KB';
+  return (n / (1024 * 1024)).toFixed(1) + ' MB';
+}
+function renderGradFile() {
+  const chip = document.getElementById('gradFileChip');
+  chip.innerHTML = gradFile
+    ? `<div class="file-chip"><span class="fname">${escHtml(gradFile.name)}</span><span class="fsize mono">${fmtBytes(gradFile.size)}</span>
+        <button type="button" class="rm" aria-label="${escHtml(t('grad.remove'))}" onclick="clearGradFile()">✕</button></div>`
+    : '';
+}
+function clearGradFile() {
+  gradFile = null;
+  document.getElementById('gradFileInput').value = '';
+  renderGradFile();
+}
+document.getElementById('gradFileInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (!/\.stl$/i.test(file.name)) { toast(t('grad.badFile')); e.target.value = ''; return; }
+  if (file.size > GRAD_MAX_BYTES) { toast(t('grad.tooBig')); e.target.value = ''; return; }
+  gradFile = file;
+  renderGradFile();
+});
+function renderGradDone() {
+  document.getElementById('gradDoneBody').textContent = t('grad.doneBody', { id: gradDoneId });
+  document.getElementById('gradWaBtn').href = gradDoneWa || '#';
+}
+function gradAnother() {
+  document.getElementById('gradDone').classList.add('hide');
+  document.getElementById('gradFormWrap').classList.remove('hide');
+}
+document.getElementById('gradForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const phone = document.getElementById('gradPhone').value.trim();
+  const description = document.getElementById('gradDesc').value.trim();
+  if (!phone) { toast(tServer('Phone number is required')); document.getElementById('gradPhone').focus(); return; }
+  if (!description) { toast(tServer('Description is required')); document.getElementById('gradDesc').focus(); return; }
+  const btn = document.getElementById('gradSubmitBtn');
+  setBtnLoading(btn, true);
+
+  const fd = new FormData();
+  fd.append('phone', phone);
+  fd.append('description', description);
+  if (gradFile) fd.append('stl', gradFile);
+
+  try {
+    const res = await fetch('/api/graduation-requests', { method: 'POST', body: fd });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { toast(tServer(data.error, 'err.sendFail')); return; }
+    gradDoneId = data.request.id;
+    gradDoneWa = data.whatsapp;
+    document.getElementById('gradForm').reset();
+    clearGradFile();
+    document.getElementById('gradFormWrap').classList.add('hide');
+    document.getElementById('gradDone').classList.remove('hide');
+    renderGradDone();
+  } catch (err) {
+    toast(t('err.network'));
+  } finally {
+    setBtnLoading(btn, false, t('grad.send'));
+  }
+});
+
 /* ---------- overlay click-to-close ---------- */
 document.getElementById('overlay').addEventListener('click', () => { closeCart(); closeCheckout(); });
 
@@ -545,6 +612,8 @@ function onLangChange() {
   syncPromoUi();
   renderPromoMsg();
   renderConfirmBody();
+  renderGradFile();
+  renderGradDone();
   renderLangBtn();
 }
 function renderLangBtn() {

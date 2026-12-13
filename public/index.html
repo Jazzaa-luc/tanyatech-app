@@ -28,6 +28,7 @@
         <div class="navdrop-panel" id="catDropdown"></div>
       </div>
       <button class="navlink" onclick="goTo('coloring')" data-i18n="nav.coloring">Tanya Coloring</button>
+      <button class="navlink" onclick="goTo('graduation')" data-i18n="nav.graduation">Graduation Projects</button>
       <button class="navlink" onclick="goTo('services')" data-i18n="nav.services">Services</button>
       <button class="navlink" onclick="goTo('about')" data-i18n="nav.about">About Us</button>
       <button class="navlink" onclick="goTo('policy')" data-i18n="nav.policy">Policy</button>
@@ -47,6 +48,7 @@
   <div id="mobileNavPanel" class="hide" style="border-top:1px solid var(--line); padding:10px 22px 16px;">
     <button class="navlink" style="display:block;width:100%;text-align:start" onclick="goTo('products')" data-i18n="nav.productsPlain">Products</button>
     <button class="navlink" style="display:block;width:100%;text-align:start" onclick="goTo('coloring')" data-i18n="nav.coloring">Tanya Coloring</button>
+    <button class="navlink" style="display:block;width:100%;text-align:start" onclick="goTo('graduation')" data-i18n="nav.graduation">Graduation Projects</button>
     <button class="navlink" style="display:block;width:100%;text-align:start" onclick="goTo('services')" data-i18n="nav.services">Services</button>
     <button class="navlink" style="display:block;width:100%;text-align:start" onclick="goTo('about')" data-i18n="nav.about">About Us</button>
     <button class="navlink" style="display:block;width:100%;text-align:start" onclick="goTo('policy')" data-i18n="nav.policy">Policy</button>
@@ -120,6 +122,52 @@
       <p class="section-sub" data-i18n="coloring.sub">Pick a design we made, then add the colors your own way.</p>
     </div>
     <div class="grid-products" id="coloringGrid"></div>
+  </div>
+</section>
+
+<section id="graduation">
+  <div class="wrap svc-grid">
+    <div>
+      <div class="kicker mono" data-i18n="grad.kicker">FOR UNIVERSITY STUDENTS</div>
+      <h2 style="font-size:1.7rem;margin-top:12px;" data-i18n="grad.title">Graduation projects, printed.</h2>
+      <p class="section-sub" style="margin-top:10px;" data-i18n="grad.sub">Building a prototype for your graduation project? Send us your idea and your STL file. We'll review it and reply on WhatsApp with a quote and timeline.</p>
+      <div class="svc-points">
+        <div class="svc-point"><span class="num">01</span><span class="t" data-i18n="grad.p1">Tell us about your project and what needs to be printed.</span></div>
+        <div class="svc-point"><span class="num">02</span><span class="t" data-i18n="grad.p2">Attach your 3D model as an STL file (optional, you can also just describe it).</span></div>
+        <div class="svc-point"><span class="num">03</span><span class="t" data-i18n="grad.p3">We review it and contact you on WhatsApp with pricing and an estimated print time.</span></div>
+      </div>
+    </div>
+    <div class="plate form-card">
+      <div id="gradFormWrap">
+        <h3 style="font-size:1.15rem;margin-bottom:18px;" data-i18n="grad.formTitle">Send your project</h3>
+        <form id="gradForm" novalidate>
+          <div class="field-group">
+            <label for="gradPhone" data-i18n="grad.phone">Phone number</label>
+            <input class="field" id="gradPhone" type="tel" placeholder="07xx xxx xxx" data-i18n-placeholder="grad.phonePh" dir="ltr" maxlength="30" required>
+          </div>
+          <div class="field-group">
+            <label for="gradDesc" data-i18n="grad.desc">Describe your project</label>
+            <textarea class="field" id="gradDesc" rows="4" maxlength="3000" placeholder="e.g. gearbox housing for my mechatronics project, 3 parts, PETG, strong and heat resistant" data-i18n-placeholder="grad.descPh" required></textarea>
+          </div>
+          <div class="field-group">
+            <label data-i18n="grad.file">STL file (optional)</label>
+            <div class="upload-box" id="gradUploadBox" onclick="document.getElementById('gradFileInput').click()" data-i18n="grad.upload">Click to attach an .stl file</div>
+            <input type="file" id="gradFileInput" accept=".stl" class="hide">
+            <div id="gradFileChip"></div>
+            <p class="hint" style="margin-top:6px;" data-i18n="grad.fileHint">STL files only, up to 25 MB.</p>
+          </div>
+          <button type="submit" class="btn accent block" id="gradSubmitBtn" data-i18n="grad.send">Send application</button>
+          <p class="hint" style="margin-top:10px;text-align:center;" data-i18n="grad.hint">We'll contact you on WhatsApp. Your file is only seen by the TanyaTech team.</p>
+        </form>
+      </div>
+      <div id="gradDone" class="grad-done hide">
+        <div class="grad-done-mark" aria-hidden="true">✓</div>
+        <h3 style="font-size:1.15rem;" data-i18n="grad.doneTitle">Application received!</h3>
+        <p class="section-sub" id="gradDoneBody" style="margin:8px 0 18px;"></p>
+        <a class="btn teal block" id="gradWaBtn" target="_blank" rel="noopener" data-i18n="grad.waBtn">Also message us on WhatsApp</a>
+        <button type="button" class="btn ghost block" style="margin-top:10px;" onclick="gradAnother()" data-i18n="grad.another">Send another application</button>
+      </div>
+    </div>
   </div>
 </section>
 

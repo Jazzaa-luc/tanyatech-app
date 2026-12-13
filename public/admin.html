@@ -36,6 +36,7 @@
       <div class="admin-tabs">
         <button class="admin-tab active" data-tab="orders" onclick="switchAdminTab('orders')">Orders <span class="badge hide" id="ordersBadge">0</span></button>
         <button class="admin-tab" data-tab="custom" onclick="switchAdminTab('custom')">Custom requests <span class="badge hide" id="customBadge">0</span></button>
+        <button class="admin-tab" data-tab="graduation" onclick="switchAdminTab('graduation')">Graduation projects <span class="badge hide" id="graduationBadge">0</span></button>
         <button class="admin-tab" data-tab="products" onclick="switchAdminTab('products')">Products</button>
         <button class="admin-tab" data-tab="categories" onclick="switchAdminTab('categories')">Categories</button>
         <button class="admin-tab" data-tab="promos" onclick="switchAdminTab('promos')">Promo codes</button>
@@ -70,6 +71,12 @@
     <div class="admin-panel" id="panelCustom">
       <div class="section-head"><h2 style="font-size:1.3rem;">Custom print requests</h2></div>
       <div id="customList"><div class="spinner-inline"></div></div>
+    </div>
+
+    <!-- GRADUATION PROJECTS -->
+    <div class="admin-panel" id="panelGraduation">
+      <div class="section-head"><h2 style="font-size:1.3rem;">Graduation project applications</h2></div>
+      <div id="graduationList"><div class="spinner-inline"></div></div>
     </div>
 
     <!-- PRODUCTS -->
