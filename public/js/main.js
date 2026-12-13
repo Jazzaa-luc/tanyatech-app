@@ -512,7 +512,7 @@ function fmtBytes(n) {
 function renderGradFile() {
   const chip = document.getElementById('gradFileChip');
   chip.innerHTML = gradFile
-    ? `<div class="file-chip"><span class="fname">${escHtml(gradFile.name)}</span><span class="fsize mono">${fmtBytes(gradFile.size)}</span>
+    ? `<div class="file-chip"><span class="fname">${escHtml(gradFile.name)}</span><span class="fsize mono" dir="ltr">${fmtBytes(gradFile.size)}</span>
         <button type="button" class="rm" aria-label="${escHtml(t('grad.remove'))}" onclick="clearGradFile()">✕</button></div>`
     : '';
 }

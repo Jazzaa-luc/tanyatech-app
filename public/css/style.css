@@ -132,7 +132,7 @@ img { max-width: 100%; display: block; }
 .brand img.logo { width: 30px; height: 30px; object-fit: contain; animation: bob 3.6s ease-in-out infinite; }
 .brand .tag { font-family: 'JetBrains Mono'; font-size: .62rem; color: var(--accent); font-weight: 500; letter-spacing: .02em; margin-left: 2px; }
 nav.primary { display: flex; align-items: center; gap: 4px; margin-left: 4px; }
-.navlink { position: relative; padding: 10px 12px; font-size: .93rem; font-weight: 500; color: var(--ink-soft); border: none; background: none; border-radius: 3px; transition: color .15s ease; }
+.navlink { position: relative; white-space: nowrap; padding: 10px 12px; font-size: .93rem; font-weight: 500; color: var(--ink-soft); border: none; background: none; border-radius: 3px; transition: color .15s ease; }
 .navlink:hover { color: var(--ink); }
 .navdrop { position: relative; }
 .navdrop-panel {
@@ -346,6 +346,9 @@ table.admin-table td { padding: 10px; border-bottom: 1px solid var(--line); vert
 @media (max-width: 880px) {
   .hero-grid, .svc-grid, .about-grid { grid-template-columns: 1fr; }
   .hero-art { max-width: 320px; margin: 0 auto; order: -1; }
+}
+/* the menu has six links now, so it folds into the phone menu a little earlier */
+@media (max-width: 1180px) {
   nav.primary { display: none; }
   #mobileNavBtn { display: grid; }
 }
