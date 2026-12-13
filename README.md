@@ -123,3 +123,13 @@ public/js/admin.js        Admin dashboard logic
 public/assets/logo.jpeg   Your logo
 data/pgdata/              Local database used when DATABASE_URL is not set
 ```
+
+## Graduation projects
+
+University students can send a graduation project application from the "Graduation Projects" section of the site:
+their phone number, a description, and (optionally) an `.stl` model of up to 25 MB.
+
+- Applications appear in the admin page under **Graduation projects** (with a badge for new ones). From there you can download the STL, mark an application as contacted or done, message the student on WhatsApp, or delete it (this also deletes the file).
+- STL files are stored in the database and are **only** downloadable by a logged-in admin. They are never reachable from the public `/uploads` address.
+- The public form is limited to 8 applications per visitor per hour and 40 per hour for the whole site, to protect the database from spam. These counters reset when the site restarts.
+- Remember that uploaded files count toward the database size limit (1 GB on Neon's free plan). Delete finished applications to free space.

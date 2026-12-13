@@ -10,6 +10,7 @@ const ordersRoutes = require('./src/routes/orders');
 const customRequestsRoutes = require('./src/routes/customRequests');
 const adminRoutes = require('./src/routes/admin');
 const promosRoutes = require('./src/routes/promos');
+const graduationRoutes = require('./src/routes/graduation');
 const uploadsRoutes = require('./src/routes/uploads');
 
 const app = express();
@@ -44,6 +45,7 @@ app.use('/api', ordersRoutes);
 app.use('/api', customRequestsRoutes);
 app.use('/api', adminRoutes);
 app.use('/api', promosRoutes);
+app.use('/api', graduationRoutes);
 
 app.get('/admin', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'admin.html'));

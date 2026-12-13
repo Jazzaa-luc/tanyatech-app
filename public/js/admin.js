@@ -95,6 +95,7 @@ function switchAdminTab(tab) {
   document.querySelectorAll('.admin-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.getElementById('panelOrders').classList.toggle('active', tab === 'orders');
   document.getElementById('panelCustom').classList.toggle('active', tab === 'custom');
+  document.getElementById('panelGraduation').classList.toggle('active', tab === 'graduation');
   document.getElementById('panelProducts').classList.toggle('active', tab === 'products');
   document.getElementById('panelCategories').classList.toggle('active', tab === 'categories');
   document.getElementById('panelPromos').classList.toggle('active', tab === 'promos');
@@ -201,6 +202,70 @@ async function messageCustomWhatsApp(id) {
   const res = await fetch(`/api/admin/custom-requests/${id}/whatsapp`);
   const data = await res.json();
   if (data.url) window.open(data.url, '_blank');
+}
+
+/* ---------- graduation projects ---------- */
+let allGraduation = [];
+async function loadGraduation() {
+  const res = await fetch('/api/admin/graduation');
+  if (!res.ok) return;
+  allGraduation = await res.json();
+  renderAdminGraduation();
+}
+function fmtFileSize(n) {
+  if (n == null) return '';
+  return n < 1024 * 1024 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / (1024 * 1024)).toFixed(1) + ' MB';
+}
+function renderAdminGraduation() {
+  const list = document.getElementById('graduationList');
+  const newCount = allGraduation.filter(r => r.status === 'new').length;
+  document.getElementById('graduationBadge').textContent = newCount;
+  document.getElementById('graduationBadge').classList.toggle('hide', newCount === 0);
+
+  if (!allGraduation.length) { list.innerHTML = `<div class="empty-note">No graduation project applications yet.</div>`; return; }
+  list.innerHTML = allGraduation.map(r => `
+    <div class="plate order-card">
+      <div class="order-top">
+        <div>
+          <span class="order-id">${escHtml(r.id)}</span>
+          <div style="font-size:.85rem;margin-top:4px;">Student: <span class="mono">${escHtml(r.phone)}</span></div>
+          <div style="font-size:.75rem;margin-top:2px;opacity:.7;">${new Date(r.createdAt).toLocaleString()}</div>
+        </div>
+        <span class="badge-status ${r.status}">${r.status}</span>
+      </div>
+      <div class="order-items" style="margin-top:10px;white-space:pre-wrap;">${escHtml(r.description)}</div>
+      ${r.hasFile
+        ? `<a class="shot-link" style="margin-top:8px;display:inline-block;" href="/api/admin/graduation/${encodeURIComponent(r.id)}/file" download>⬇ Download STL: ${escHtml(r.fileName || 'model.stl')} (${fmtFileSize(r.fileSize)})</a>`
+        : `<div style="margin-top:8px;font-size:.8rem;opacity:.7;">No STL file attached</div>`}
+      <div class="order-foot">
+        <div></div>
+        <div class="admin-actions">
+          ${r.status !== 'contacted' ? `<button class="btn small ghost" onclick="markGraduationStatus('${r.id}','contacted')">Mark contacted</button>` : ''}
+          ${r.status !== 'done' ? `<button class="btn small ghost" onclick="markGraduationStatus('${r.id}','done')">Mark done</button>` : ''}
+          <button class="btn small teal" onclick="messageGraduationWhatsApp('${r.id}')">Message on WhatsApp</button>
+          <button class="btn small danger-o" onclick="deleteGraduation('${r.id}')">Delete</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+async function markGraduationStatus(id, status) {
+  const res = await fetch(`/api/admin/graduation/${id}`, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status })
+  });
+  if (res.ok) loadGraduation(); else toast('Could not update the status');
+}
+async function messageGraduationWhatsApp(id) {
+  const res = await fetch(`/api/admin/graduation/${id}/whatsapp`);
+  const data = await res.json();
+  if (data.url) window.open(data.url, '_blank');
+}
+async function deleteGraduation(id) {
+  if (!confirm('Delete this application and its STL file? This cannot be undone.')) return;
+  const res = await fetch(`/api/admin/graduation/${id}`, { method: 'DELETE' });
+  if (!res.ok) { toast('Could not delete the application'); return; }
+  toast('Application deleted');
+  loadGraduation();
 }
 
 /* ---------- products ---------- */
@@ -578,6 +643,7 @@ async function boot() {
   await loadProducts();
   await loadOrders();
   await loadCustomRequests();
+  await loadGraduation();
   await loadPromos();
 }
 

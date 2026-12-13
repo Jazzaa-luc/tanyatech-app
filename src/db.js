@@ -115,6 +115,16 @@ CREATE TABLE IF NOT EXISTS custom_requests (
   status text NOT NULL DEFAULT 'new',
   created_at timestamptz NOT NULL DEFAULT now()
 );
+CREATE TABLE IF NOT EXISTS graduation_requests (
+  id text PRIMARY KEY,
+  phone text NOT NULL,
+  description text NOT NULL,
+  file_name text,
+  file_key text,
+  file_size integer,
+  status text NOT NULL DEFAULT 'new',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
 CREATE TABLE IF NOT EXISTS promo_codes (
   id text PRIMARY KEY,
   code text UNIQUE NOT NULL,
@@ -137,6 +147,7 @@ CREATE TABLE IF NOT EXISTS files (
 );
 CREATE INDEX IF NOT EXISTS orders_created_idx ON orders (created_at DESC);
 CREATE INDEX IF NOT EXISTS requests_created_idx ON custom_requests (created_at DESC);
+CREATE INDEX IF NOT EXISTS graduation_created_idx ON graduation_requests (created_at DESC);
 `;
 
 // ---------- first-run data ----------
@@ -252,6 +263,10 @@ const mapOrder = r => ({
 const mapRequest = r => ({
   id: r.id, phone: r.phone, description: r.description, image: r.image, status: r.status, createdAt: iso(r.created_at)
 });
+const mapGraduation = r => ({
+  id: r.id, phone: r.phone, description: r.description, status: r.status, createdAt: iso(r.created_at),
+  hasFile: !!r.file_key, fileName: r.file_name || null, fileSize: r.file_size == null ? null : Number(r.file_size)
+});
 const mapPromo = r => ({
   id: r.id, code: r.code, type: r.type, value: num(r.value), minOrder: num(r.min_order), maxUses: r.max_uses,
   uses: r.uses, expiresAt: iso(r.expires_at), active: r.active, createdAt: iso(r.created_at)
@@ -286,6 +301,6 @@ async function getFile(section, filename) {
 
 module.exports = {
   init, query, tx, uuid, isDurable, usingPostgres, onEphemeralHost,
-  mapProduct, mapOrder, mapRequest, mapPromo,
+  mapProduct, mapOrder, mapRequest, mapPromo, mapGraduation,
   saveFile, deleteFilesByUrls, getFile
 };
