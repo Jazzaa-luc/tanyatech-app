@@ -294,7 +294,14 @@ function renderProducts() {
     grid.innerHTML = `<div class="empty-note" style="grid-column:1/-1;">${t('prod.empty')}</div>`;
     return;
   }
-  grid.innerHTML = list.map(productCardHtml).join('');
+  // Group the products under a header for each category (in the order the categories are set up in the admin).
+  const names = categories.filter(c => list.some(p => p.category === c));
+  list.forEach(p => { const c = p.category || ''; if (!names.includes(c)) names.push(c); });   // products whose category is not in the list
+  grid.innerHTML = names.map(c => {
+    const group = list.filter(p => (p.category || '') === c);
+    return `<div class="cat-head" role="heading" aria-level="3"><span class="cat-name">${escHtml(c || t('prod.other'))}</span><span class="cat-count mono">${group.length}</span></div>`
+      + group.map(productCardHtml).join('');
+  }).join('');
   initReveal();
 }
 function placeholderFor(p) {
